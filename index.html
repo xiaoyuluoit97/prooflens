@@ -1,0 +1,453 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ProofLens — A living benchmark for proof comprehensibility</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}body{margin:0;background:#ffffff;color:#171c2b;font:17px/1.6 system-ui,sans-serif;--accent:#2856d9;--rule:#dce2ee}main,nav,footer{width:min(1140px,91%);margin:auto}nav,.row,.actions,footer{display:flex;align-items:center;gap:22px;flex-wrap:wrap}nav{padding:21px 0;border-bottom:1px solid var(--rule);font-size:15px}.brand{margin-right:auto;font: bold 28px Georgia;letter-spacing:-1px;display:flex;align-items:center;gap:10px}a{color:inherit;text-decoration:none}a:hover{color:var(--accent);text-decoration:underline}button,.btn{font:600 15px system-ui;cursor:pointer;background:var(--accent);color:white;border:1px solid var(--accent);padding:13px 20px;border-radius:7px;display:inline-block}button:hover,.btn:hover{background:#193fb5;color:white;text-decoration:none}.outline{background:transparent;color:var(--accent)}nav .btn{padding:9px 16px}.hero,.two{display:grid;grid-template-columns:1.15fr 1fr;gap:6%;align-items:center}.hero{padding:72px 0}.tag,small{font:650 13px/1.5 system-ui;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}h1,h2,h3{font:normal 48px/1.08 Georgia,serif;letter-spacing:-1.6px;margin:14px 0 20px}h1{font-size:clamp(52px,5.6vw,82px);letter-spacing:-.05em}h3{font-size:28px;letter-spacing:-.6px}p{color:#424c60;margin:12px 0 23px}.hero p{font-size:19px;max-width:530px}.actions{gap:12px;margin-top:27px}.drawing{background:#f1f4ff;border:1px solid #dce3f3;border-radius:16px;padding:24px 28px;background-image:radial-gradient(#d4dbed .8px,transparent .8px);background-size:16px 16px}.drawing svg{display:block;width:100%;margin:auto;max-height:300px}.formula{text-align:center;font:26px Georgia;margin:5px 0 14px}.drawing label{display:flex;align-items:center;gap:15px;font:italic 20px Georgia}.drawing input{flex:1;accent-color:var(--accent);padding:0;min-width:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#192849;color:white;padding:28px 0;border-radius:10px}.stats div{padding:0 12%;border-left:1px solid #67789c;font-size:15px;color:#e3e7fb}.stats div:first-child{border:0}.stats strong{font:43px Georgia;display:block;color:white}section{padding:62px 0;border-bottom:1px solid var(--rule)}.two{align-items:start}.cards{display:grid;grid-template-columns:1fr 1fr;gap:22px}article,dialog{background:white;border:1px solid var(--rule);padding:28px;border-radius:12px}article p:last-child{margin-bottom:0}.row{gap:12px;margin:24px 0}input,select,textarea{font:inherit;color:inherit;padding:10px 12px;border:1px solid #bec8db;background:white;border-radius:6px;max-width:100%}.row input{flex:1}summary{cursor:pointer;padding:15px 0;font-weight:550}summary span{color:var(--accent);display:inline-block;width:54px;font:16px monospace}details{border-bottom:1px solid var(--rule)}details p{margin-left:72px}dialog{width:min(560px,94%);color:inherit;max-height:90vh}dialog::backdrop{background:#111a3588}form label{display:block;margin:14px 0;font-size:15px;font-weight:600}form input,textarea,form select{display:block;width:100%;margin-top:5px;font-weight:400;font-size:16px}textarea{min-height:84px}#close{float:right;padding:6px 12px}footer{justify-content:space-between;padding:32px 0;font-size:14px}#notice,.note,dialog p{font-size:15px}.muted{color:#526078}.note{margin-bottom:0}#list{max-height:510px;overflow:auto}#list summary{padding-right:10px}#list small{float:right;letter-spacing:.5px}#list details{overflow:auto}#list summary:after{content:'';display:block;clear:both}#history{background:#f2f4ff;padding:22px;border-radius:10px}#history p{margin-bottom:8px}#history b{color:#2856d9}button:disabled{opacity:.6}
+@media(max-width:850px){.hero,.two{grid-template-columns:1fr;gap:32px}.hero{padding:42px 0}.drawing{max-width:520px;width:100%;margin:auto}nav{gap:14px}.brand{width:100%}.stats{grid-template-columns:1fr 1fr;row-gap:22px}.stats div:nth-child(3){border:0}.cards{grid-template-columns:1fr}.row>*{width:100%;flex:auto!important}h2{font-size:38px}section{padding:40px 0}#list small{display:none}details p{margin-left:0}}@media(max-width:500px){nav{font-size:14px;gap:12px}nav .btn{padding:7px 10px}.drawing{padding:18px 12px}.formula{font-size:22px}.actions>*{padding:12px}.stats div{font-size:14px}article{padding:20px}h1{font-size:48px}}
+</style>
+<style>
+html{scroll-behavior:auto}body{background:#ffffff;font-size:16px}nav{gap:26px}nav a.active{color:var(--accent);box-shadow:0 2px var(--accent)}nav a{padding:5px 0}.brand{box-shadow:none!important}main{min-height:75vh}h1{font-size:clamp(36px,4.2vw,58px);letter-spacing:-.043em;margin:10px 0 16px}h2{font-size:36px}section{padding:36px 0}main>section{border:0}section[hidden],div[hidden],a[hidden]{display:none!important}.lead{font-size:19px;max-width:900px;margin-bottom:24px}.board{background:white;border:1px solid var(--rule);border-radius:12px;overflow:hidden}.board .row{padding:16px 21px;margin:0;border-bottom:1px solid var(--rule)}.switch{display:flex;gap:4px;padding:4px;border-radius:8px;background:#eff2fa}.switch button{background:transparent;color:#47546d;border:0;padding:9px 14px}.switch button[aria-pressed=true]{background:#284fd3;color:white}select,input,textarea{font-size:16px}.board select{margin-left:auto;font-size:15px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:12px 21px;border-bottom:1px solid #e8ecf4;white-space:nowrap}th{font:600 13px system-ui;color:#556079;background:#f7f8fc}td:first-child{width:7%;color:#556079}td:nth-child(2){font-weight:600;width:25%}td:last-child,th:last-child{text-align:right}td.bar{width:45%}.track{height:11px;background:#eff2f8;border-radius:2px}.track i{display:block;background:#6794ff;height:100%;border-radius:2px}tbody tr:first-child .track i{background:#2856d9}tbody tr:first-child{background:#f6f9ff}tbody tr:hover{background:#f2f5fc}.desc{font-size:14px;padding:15px 20px;margin:0}.export{border:none;background:none;color:#2856d9;padding:8px}.export:hover{color:#2856d9;background:#eef2ff}.callout{background:#eff4ff;padding:18px 22px;border-radius:9px;font-size:17px;margin:18px 0}.meta{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;color:#556079;margin-bottom:17px}.meta b{color:#34405b}.score{font:38px Georgia;color:var(--accent)}.sub{margin-top:42px}.items article{margin:15px 0}article{overflow-wrap:anywhere}.items p,.excerpt{white-space:pre-wrap}dialog{width:min(720px,94%)}.wide{width:min(1000px,96%)}form fieldset{margin:15px 0;padding:15px;border:1px solid var(--rule);border-radius:8px}legend{font-weight:bold}form label{font-size:16px}.status{background:#eaf0ff;padding:6px 10px;border-radius:6px;font-size:14px;color:#2856d9}#list{max-height:none}#list summary span{width:58px}.board .row>*{flex:none!important}footer{border-top:1px solid var(--rule)}.cards .btn{margin-top:8px}#feedback{margin-bottom:28px}#form textarea{resize:vertical}.pair{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pair select{max-width:100%}.number{font:normal 30px Georgia}.quote{background:#f6f8fd;padding:18px;white-space:pre-wrap;max-height:300px;overflow:auto}#form .row{margin:0}.hint{font-size:14px;color:#4e5e78}#notice{font-weight:600}.strip{padding:18px 0}.strip a{color:var(--accent);font-weight:600}.board th:nth-child(3){text-align:left}
+@media(max-width:850px){nav{gap:8px 16px;padding:12px 0}nav a{font-size:14px}.board .row>*{width:auto}.board .row{gap:8px;padding:12px}.board select{margin-left:0;max-width:100%}.row input{flex:auto!important}.board td,.board th{padding:11px 9px;font-size:14px}.bar{min-width:60px}.switch button{font-size:14px;padding:8px 10px}.lead{font-size:17px}section{padding:28px 0}.brand{font-size:24px}.desc{padding:12px}dialog{padding:18px}.pair select{width:100%}}@media(max-width:570px){td.bar,th.bar{display:none}.board td,.board th{padding:10px 7px;font-size:13px}.board td:nth-child(2){white-space:normal}.board .row{justify-content:space-between}.board select{order:3;width:100%}.meta{gap:5px 12px}.board .export{font-size:14px;padding:6px}.cards{gap:12px}}
+</style>
+<style>
+:is(#results,#presults) tr{background:white}
+:is(#results,#presults) tr:hover{background:color-mix(in srgb,var(--model) 6%,white)}
+:is(#results,#presults) .track{height:13px;border-radius:4px;background:#f0f3f8}
+:is(#results,#presults) .track i{background:var(--model);border-radius:4px}
+.model{display:inline-flex;align-items:center;gap:10px;vertical-align:middle}
+.model:before{content:"";flex:none;width:11px;height:11px;background:var(--model);border-radius:3px}
+:is(#results,#presults) td:first-child{font-weight:550}
+:is(#results,#presults) td:last-child{font-weight:600}
+#match{background:linear-gradient(105deg,color-mix(in srgb,var(--a) 9%,white),#fff 50%,color-mix(in srgb,var(--b) 9%,white));border:1px solid var(--rule)}
+#match .model{font-weight:600}
+#pairbody tr:first-child{background:white}
+#pairbody tr:hover{background:#f7f9fe}
+#pairbody td:not(:first-child){background:linear-gradient(to right,color-mix(in srgb,var(--model) 14%,transparent) var(--value),transparent var(--value));background-size:100% 65%;background-position:left center;background-repeat:no-repeat}
+#pairbody td:nth-child(3){background-position:left center}
+#pairhead th{font-weight:600;color:#293449}
+#left,#right{border-left:4px solid var(--model)}
+:focus-visible{outline:3px solid #6495ff;outline-offset:3px}
+@media(max-width:570px){.model{gap:6px}.model:before{width:9px;height:9px}#match{font-size:14px;padding:12px}#match .number{font-size:22px}#pairbody td:first-child{white-space:normal}}
+</style>
+<style>
+body{background:#fffdf5;color:#222321;--rule:#e2decc;--accent:#374da9}
+nav,footer{border-color:#e8e5d9}
+.brand svg path:first-child{fill:#282929}
+.brand svg path:last-child{fill:#cc785c}
+.board,article,dialog{background:#fffefa;border-color:#e3ddc8}
+:is(#results,#presults) tr{background:#fffefa}
+:is(#results,#presults) .track{background:#efeee8;border-radius:3px}
+:is(#results,#presults) .track i{border-radius:3px}
+th,.switch,.quote{background:#f6f4ea}
+.switch button[aria-pressed=true]{background:#242528}
+:is(#results,#presults) td,:is(#results,#presults) th,.board .row,td,th{border-color:#ebe8dd}
+:is(#results,#presults) tr:hover{background:color-mix(in srgb,var(--model) 6%,#fffefa)}
+#history,.callout,.status{background:#faf7eb;color:#4a3e21}
+#pairbody tr:first-child,#pairbody tr{background:#fffefa}
+#pairbody tr:hover{background:#faf7ed}
+#pairbody td:nth-child(3){text-align:left}
+#pairhead th:last-child{text-align:left}
+#pairbody td:not(:first-child){font-weight:550;width:30%}
+:is(#results,#presults) .model:before,#pairhead .model:before,#match .model:before{border-radius:2px}
+</style>
+<style>
+.profiles{display:grid;grid-template-columns:1fr 1.14fr;gap:18px;align-items:center}
+.radar-panel,.profiles .scroll{border:1px solid var(--rule);border-radius:12px;background:#fffefa}
+.radar-panel{padding:16px}.radar-top,#legend{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.radar-top{justify-content:space-between}
+#allModels{font-size:14px;padding:7px 10px}#radar{width:100%;display:block;max-height:450px;overflow:visible}
+#legend{justify-content:center;gap:6px 15px;font-size:14px}#legend span{display:inline-flex;align-items:center;gap:6px}
+.radar-panel p{margin:12px 0 0;text-align:center}.profiles td,.profiles th{padding:15px 11px;white-space:normal}
+#pairbody td:nth-child(2),#pairbody td:nth-child(3){width:27%}
+#pairbody td:first-child{width:46%;font-size:15px}
+#radar text{fill:#424856;font:500 15px system-ui}
+#radar .tick{font-size:12px;paint-order:stroke;stroke:#fffefa;stroke-width:4px}
+#radar g.series:hover path{stroke-width:4px;fill-opacity:.16}
+@media(max-width:980px){.profiles{grid-template-columns:1fr}.radar-panel{padding:12px}.profiles td,.profiles th{padding:11px 8px}#radar text{font-size:16px}}
+</style><nav><a class="brand" href="#"><svg width="32" height="32" viewBox="0 0 32 32"><path fill="#2856d9" d="M1 1h20v7H8v13H1zM11 11h20v20H11z"/><path fill="#ff8540" d="M1 24h7v7H1zM24 1h7v7h-7z"/></svg>ProofLens</a><a href="#leaderboard">Leaderboard</a><a href="#judge">Human judging</a><a href="#rubric">Rubric</a><a href="#research">Research</a><a href="#desk" id="desklink">Contribute</a></nav>
+<main>
+<section id="leaderboard">
+<div class="tag">ProofLens · Research preview</div>
+<h1>Proof Comprehensibility Benchmark</h1>
+<p class="lead" id="finding"></p>
+<div id="meta" class="meta"></div>
+<div class="board"><div class="row"><strong>Lean-10</strong><select id="metric" aria-label="Ranking metric"></select><button class="export" id="csv">Export CSV</button></div>
+<div class="scroll"><table><thead id="columns"></thead><tbody id="results"></tbody></table></div><p class="desc" id="method"></p></div>
+<div id="h2h" class="sub"><h2>Head-to-head</h2><p>Choose two writers to see how often each rewrite was preferred on the same ten papers.</p><div class="pair"><select id="left" aria-label="First writer"></select>vs.<select id="right" aria-label="Second writer"></select></div><div id="match" class="callout"></div>
+<div class="profiles"><div class="radar-panel"><div class="radar-top"><strong>Eight-dimensional profiles</strong><button class="outline" id="allModels" aria-pressed="false">Show all 7</button></div>
+<svg id="radar" viewBox="0 0 480 399" role="img" aria-labelledby="radarTitle radarDesc"></svg>
+<div id="legend"></div><p class="hint">The dashed ring marks 50% neutral preference. Each outer vertex represents 100%.</p></div>
+<div class="scroll"><table><thead id="pairhead"></thead><tbody id="pairbody"></tbody></table></div></div><p class="hint">Dimension scores are fitted against the full field. The direct match record above uses only the selected pair.</p></div>
+<details><summary>How should I read these scores?</summary><p>Each comparison asks which proof a specified reader can reconstruct more easily. Lean verification concerns the source results. These rankings measure exposition, not the mathematical correctness of each rewrite. Bradley–Terry (BT) percentages compare a fitted model strength with a neutral reference of 50%. They are not observed win rates.</p></details>
+<div class="cards sub"><article><small>Independent assessment</small><h3>Would you agree with the judge?</h3><a class="btn" href="#judge">Try human judging</a></article><article><small>Rubric v3.0</small><h3>What does a reader need?</h3><a class="btn outline" href="#rubric">Browse 37 criteria</a></article></div></section>
+<section id="judge"><small>Human judging</small><h1>Review a pair of proofs</h1><p class="lead">Compare two anonymous accounts of the same claim. Identify the step that changed your understanding and support your verdict with passages from both texts.</p>
+<div class="actions"><button id="apply">Volunteer as a judge</button><a class="btn outline" href="#desk">Contribution guide</a></div>
+<div class="callout">After approval, a curator assigns a pair in your field. Check the target reader and prerequisites first. If you recognize a source or have a conflict, return the task. Reviews stay separate from the published model rankings.</div>
+<div class="sub"><div class="tag">Practice judgment · elementary example</div><h2>Which proof would you teach?</h2><p>Imagine a student who knows basic algebra. Which explanation helps them see why the first n odd numbers sum to n²?</p>
+<div class="cards"><article><small>Proof A</small><h3>By cancellation</h3>Since 2k − 1 = k² − (k − 1)², summing from k = 1 to n cancels all intermediate squares. The result is n² − 0² = n².</article><article><small>Proof B</small><h3>By growing a square</h3>Start with one dot. To grow a (k − 1) × (k − 1) square into a k × k square, add a row of k dots and a column of k − 1 more. Each layer contributes the next odd number, 2k − 1. Together they fill the n × n square.</article></div>
+<div class="actions" id="votes"><button>Proof A</button><button>Proof B</button><button class="outline">Tie</button></div><p id="feedback" aria-live="polite" class="note">Practice only. Your choice stays in this tab and is excluded from research results.</p></div>
+<details><summary>What does a formal review require?</summary><p>Read the claim, reader profile and checkpoints. Evaluate all eight dimensions and give a separate overall verdict. Cite exact text from both sides with page or section locators for A, B and tie decisions. Explain any abstention. Submitted judgments are locked. Curators check evidence before inclusion in a future release.</p></details></section>
+<section id="research"><section id="study" class="two"><div><small>Research · working paper</small><h2>Benchmarking and Improving the Comprehensibility of AI-Generated Research Proofs</h2><p>We compare anonymous proofs of the same result for a specified reader. Judges cite passages from both versions, explain their preference on each dimension, and give an overall verdict. Each criterion also suggests an edit a writer can make.</p></div><div id="history"><small>How the rubric grew</small><p><b>21 initial criteria</b><br>First Proof expert reviews supplied 15 general criteria and 6 specialist probes.</p><p><b>16 additions</b><br>Comparing 23 AI manuscripts with mathematicians’ revisions added 4 general criteria and 12 specialist probes.</p><p><b>8 candidates under consideration</b><br>Competition mathematics raises questions about case coverage, counting and more. These proposals sit outside the current 37.</p></div></section>
+<section id="transfer"><small>Cross-dataset generalization · Appendix C</small>
+<h2>Does the rubric transfer to shorter proofs?</h2>
+<p>We applied the earlier eight-dimensional rubric (v2.0) to ProofRank, an external collection of competition proofs, without retraining on this dataset. The sample covers 287 accepted proofs across 53 problems and 13 models.</p>
+<div class="callout"><b>The two scoring methods agreed on the top five models in the same order.</b> Across all 13 models, the rank correlation between single-proof diagnostic scores and pairwise Bradley–Terry preferences was 0.835 (Spearman’s ρ).</div>
+<div class="board"><div class="row"><strong>ProofRank · External evaluation</strong><select id="pmetric" aria-label="ProofRank scoring method"></select><button class="export" id="pcsv">Export CSV</button></div>
+<div class="scroll"><table><thead id="pcolumns"></thead><tbody id="presults"></tbody></table></div><p class="desc" id="pmethod"></p></div>
+<p class="hint">Of 932 matched pairs, 746 decided pairs on common support contributed to the overall Bradley–Terry estimate. The tasks, model pool and rubric differ from Lean-10, so the scores are reported separately.</p></section>
+<section><small>Selected findings · draft results</small><h2>What did the judges prefer?</h2><div class="cards"><article><h3>2 wins · 1 tie · 1 loss</h3>On four First Proof Batch 3 papers, an LLM judge compared rubric-guided rewrites with general-prompt rewrites. The rubric-guided versions won three times and tied once specifically on explaining choices.</article><article><h3>8 of 11 comparisons</h3>The judge agreed with the direction of experts’ mean exposition scores on eight Batch 3 pairs. Three disagreements involved the same problem. This small sample leaves room for more independent readers.</article></div></section>
+</section>
+<section id="rubric"><small>Living rubric · v3.0</small><h1>How do we judge a proof?</h1><p>19 general criteria apply across fields. 18 specialist probes apply when a proof uses a particular mathematical technique.</p><div class="actions"><button id="propose">Propose a criterion</button><button class="outline" id="download">Download rubric</button></div>
+<details class="sub"><summary>From proposal to release</summary><p>Search for overlaps first. Cite a public passage or write your own example, specify when the check applies, and show how a revision would help. Curators can request changes, decline a duplicate, or accept a candidate for testing. Accepted candidates stay separate from the 37 frozen criteria until a versioned release.</p></details><div id="candidates"></div><h2 class="sub">Browse criteria</h2><div class="row"><input type="search" id="q" placeholder="Search, e.g. notation" aria-label="Search criteria"><select id="dim" aria-label="Dimension"><option value="">All dimensions</option></select><select id="kind" aria-label="Criterion type"><option value="">All types</option><option>General</option><option>Specialist</option></select></div><small id="total" aria-live="polite"></small><div id="list"></div></section>
+
+<section id="desk"><small>GitHub community</small><h1>Contribute</h1><p class="lead">Volunteer for a review or suggest an improvement to the rubric. Use your GitHub handle and share only information you want to make public.</p><div class="cards"><article><h3>Human judging</h3><p>Describe the areas you can review and your availability. Curators can follow up on GitHub. Proof assignments and formal reviews are handled separately.</p><a class="btn" href="#judge">Judging guide</a></article><article><h3>Rubric proposals</h3><p>Choose an existing criterion to revise or suggest a new one. Include an example you can share publicly and a specific reader check.</p><a class="btn" href="#rubric">Explore the rubric</a></article></div><p><a class="btn outline" href="https://github.com/xiaoyuluoit97/prooflens/issues">View public discussions on GitHub</a></p></section>
+</main><footer><span>ProofLens · Research preview</span><a href="https://github.com/xiaoyuluoit97/prooflens">GitHub</a><a href="#leaderboard">Leaderboard</a></footer>
+<dialog id="modal"><button class="outline" id="close" aria-label="Close">×</button><h3 id="heading"></h3><form id="form"><div id="fields"></div><p id="privacy"></p><button id="send">Submit</button><p id="notice" role="status"></p></form></dialog>
+<script>
+const $=id=>document.getElementById(id),data=[["1a","Route & intermediate goals",1,"FP","Preview intermediate goal and downstream role before technical stages.",""],["1b","Lemma/paragraph dependencies",1,"FP","Group co-producing steps; extract reusable subclaims as lemmas.",""],["1c","Sufficient result / skippable branch",1,"Pairs","Flag sufficient theorem and final implication; clarify role of extra branches.",""],["2a","Motive for construction/estimate",2,"FP+Pairs","Name the naive obstacle and exploited property at first introduction.",""],["2b","Parameter order & uniformity",2,"Pairs","State fixing order explicitly and track which margin survives variation.",""],["3a","Object types, scopes & terms",3,"FP","Specify object type/domain at consequential use; anchor local terms.",""],["3b","Traceable notation & referents",3,"FP","Bridge notation changes; name exact claim/object when phrasing is ambiguous.",""],["3c","Cross-formalism translation",3,"Pairs","Pair corresponding objects and translate one operative relation at use.",""],["4a","Recoverable decisive inference",4,"FP","State exact inputs and operation at decisive transitions; link reasons to eqs.",""],["4b","External results & hypotheses",4,"FP+Pairs","Cite exact version used and verify hypotheses against current objects.",""],["5a","Trim repeated/routine clutter",5,"FP+Pairs","Trace downstream uses first, then compress boilerplate without hiding cues.",""],["5b","Hard-step detail & prerequisites",5,"FP+Pairs","Supply missing specialist input before first dependent step; keep routine brief.",""],["5c","Recoverable optional verification",5,"Pairs","Keep inputs/conclusion inline and point directly to full proof/appendix.",""],["6a","Relationship-revealing representation",6,"FP+Pairs","Choose notation, diagram, or table exposing the active relation and read it.",""],["6b","Runnable checking example",6,"FP","Work out an admissible small case and connect it back to the general claim.",""],["7a","Proved scope & qualifiers",7,"FP","State exceptions, boundary cases, and align abstract strictly with theorem.",""],["7b","Reduction, heuristic vs. proof",7,"FP","Mark open obligations at reductions and close them explicitly where proved.",""],["8a","Specific source attribution",8,"FP","Provide traceable theorem/section citations at consequential external inputs.",""],["8b","Inherited vs. novel steps",8,"FP+Pairs","Identify where inherited methods end and highlight exact modifications.",""],["3s1","Spatial vs. probabilistic norms",3,"FP","SPDEs / Stochastic Conditional estimates mixing spatial/probabilistic norms or times.","3a"],["3s2","Concrete vs. bidual model",3,"FP","Operator algebras Support/boundary objects crossing concrete algebra and bidual.","3a"],["3s3","Reconcile transform conventions",3,"Pairs","Harmonic / Analytic NT Windowed Fourier inversion or Poisson summation sign/scaling shifts.","3b"],["4s1","Approximation & convergence mode",4,"FP","Analysis Limit identified via partition refinement or regularizing family.","4a"],["4s2","Descent after scalar extension",4,"Pairs","Algebraic geometry Rational algebraicity verified on isotypic pieces after field extension.","4a"],["4s3","Encoding/recovery overhead",4,"Pairs","Algebraic complexity Exponent bound relying on degeneration, packing, or interpolation.","4a"],["4s4","Lift combinatorial witness",4,"Pairs","Combinatorics / Graphs Auxiliary instance reduction requiring witness lifting & multiplicity check.","4a"],["4s5","Finite-field dual obstruction",4,"Pairs","Binary linear algebra Feasibility proved by ruling out a dual inconsistency certificate.","4a"],["4s6","Rank bound across characteristics",4,"Pairs","Algebra / Arithmetic Controlling char-0 solution dimension via residue-field reduction.","4a"],["4s7","Conditioned probability law",4,"Pairs","Percolation / Prob. Connection/hitting law conditioned on exploration or avoidance history.","4a"],["4s8","Multiscale accumulated losses",4,"Pairs","Multiscale analysis Iterated estimates tracking changing states/losses to stopping scales.","4a"],["4s9","Adaptive random exposures",4,"Pairs","Percolation / Prob. Repeated/adaptive trials requiring independence tracking after conditioning.","4a"],["6s1","Trace labeled geometric incidences",6,"FP+Pairs","Incidence / Graphs Same labeled pieces tracked across maps, moves, or configurations.","6a"],["6s2","Coefficient as object statistic",6,"FP","Enumerative comb. Coefficient identity counting constrained combinatorial statistics.","6a"],["6s3","Geometric reading of lattice bound",6,"FP","Lattice geometry Algebraic/recursive pairing bound feeding into next geometric induction.","6a"],["6s4","Small-instance conditional matrix",6,"Pairs","Percolation / Prob. Multi-column relay weights whose normalization is tested on a small graph.","6b"],["6s5","Full state cycle in dynamics",6,"Pairs","Dynamical systems Auxiliary state variables storing/resetting control info across a cycle.","6b"],["7s1","Open exponent range vs. endpoint",7,"Pairs","Real/complex analysis Sharp integral bound with potentially divergent boundary exponent.","7a"]],hosted=false;
+$('votes').onclick=e=>{if(e.target.tagName!='BUTTON')return;for(let b of $('votes').children)b.className=b===e.target?'':'outline';$('feedback').textContent='You chose '+e.target.textContent+'. A makes the cancellation easy to check (4a). B explains where the odd numbers come from (6a). Which passage settled it for you? This practice choice is private.'};
+const dims=['Route & goals','Reasons for choices','Objects & notation','Grounds for inference','Detail & prerequisites','Representations & examples','Scope & status','Prior work & novelty'];
+dims.forEach((v,i)=>$('dim').add(new Option('D'+(i+1)+' · '+v,i+1)));
+function filter(){let out='';let count=0;for(let [id,name,d,o,a,parent] of data){let type=parent?'Specialist':'General',dimension='D'+d+' · '+dims[d-1];if(($('dim').value&&$('dim').value!=d)||($('kind').value&&$('kind').value!=type)||![id,name,dimension,a,parent].join(' ').toLowerCase().includes($('q').value.trim().toLowerCase()))continue;
+count++;out+='<details><summary><span>'+id+'</span>'+name+'<small>'+type+'</small></summary><p><b>'+dimension+'</b><br>'+(parent?'Applies under '+parent+' · ':'Suggested edit · ')+a+'<br>Source · '+({FP:'First Proof reviews',Pairs:'AI–human paper pairs','FP+Pairs':'Both reviews and paper pairs'})[o]+'</p><button class="outline" data-edit="'+id+'">Suggest a revision</button></details>'}
+$('total').textContent=count+' of 37 criteria';$('list').innerHTML=out||'<p>No matches. Try another term or select all dimensions.</p>'}
+for(let id of ['q','dim','kind'])$(id).oninput=filter;filter();
+const scores={
+ "lean": [
+  [
+   "Fable 5.2",
+   59,
+   95.9,
+   77.1,
+   90.2,
+   82.2,
+   89.7,
+   89.2,
+   53.5,
+   54.2
+  ],
+  [
+   "Gemini Neon",
+   44,
+   59.5,
+   75.7,
+   62.7,
+   78.0,
+   49.2,
+   64.3,
+   47.8,
+   48.6
+  ],
+  [
+   "Gemini Carbon",
+   40,
+   75.4,
+   77.9,
+   66.2,
+   53.8,
+   37.8,
+   81.4,
+   45.6,
+   53.5
+  ],
+  [
+   "Opus 5.5",
+   34,
+   56.3,
+   43.0,
+   68.0,
+   67.0,
+   65.3,
+   42.0,
+   42.1,
+   50.7
+  ],
+  [
+   "GPT-6 Astra",
+   19,
+   28.1,
+   34.3,
+   30.7,
+   25.8,
+   42.6,
+   26.4,
+   67.0,
+   48.6
+  ],
+  [
+   "GPT-6.1 Sol",
+   11,
+   14.6,
+   28.5,
+   24.7,
+   27.4,
+   34.6,
+   24.8,
+   54.2,
+   48.6
+  ],
+  [
+   "GPT-5.6 Sol",
+   3,
+   10.1,
+   14.8,
+   9.7,
+   16.4,
+   20.9,
+   15.2,
+   39.2,
+   45.8
+  ]
+ ],
+ "matrix": [
+  [
+   null,
+   10,
+   9,
+   10,
+   10,
+   10,
+   10
+  ],
+  [
+   0,
+   null,
+   6,
+   8,
+   10,
+   10,
+   10
+  ],
+  [
+   1,
+   4,
+   null,
+   6,
+   10,
+   9,
+   10
+  ],
+  [
+   0,
+   2,
+   4,
+   null,
+   8,
+   10,
+   10
+  ],
+  [
+   0,
+   0,
+   0,
+   2,
+   null,
+   7,
+   10
+  ],
+  [
+   0,
+   0,
+   1,
+   0,
+   3,
+   null,
+   7
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   null
+  ]
+ ],
+ "proofrank": [
+  [
+   "GPT-5.6 Sol",
+   86.0,
+   92.58,
+   69.7,
+   69.9
+  ],
+  [
+   "GPT-5.4",
+   78.0,
+   90.16,
+   71.1,
+   70.2
+  ],
+  [
+   "DeepSeek V4 Pro",
+   65.7,
+   87.83,
+   58.3,
+   59.7
+  ],
+  [
+   "Gemini 3.1 Pro",
+   60.8,
+   87.29,
+   61.2,
+   58.9
+  ],
+  [
+   "Gemini 3 Flash",
+   58.8,
+   85.84,
+   48.3,
+   46.7
+  ],
+  [
+   "Gemini 3.7 Flash",
+   48.7,
+   80.55,
+   54.2,
+   55.6
+  ],
+  [
+   "Kimi K2.5",
+   48.2,
+   85.63,
+   50.0,
+   46.8
+  ],
+  [
+   "Step-3.5 Flash",
+   45.5,
+   80.69,
+   45.7,
+   46.6
+  ],
+  [
+   "OpenAI OSS-120B",
+   42.4,
+   79.44,
+   38.8,
+   43.5
+  ],
+  [
+   "DeepSeek V3.2 Think",
+   35.1,
+   78.9,
+   44.4,
+   49.9
+  ],
+  [
+   "GLM-5",
+   33.3,
+   82.22,
+   48.3,
+   46.3
+  ],
+  [
+   "Qwen 3.5 397B",
+   30.4,
+   83.53,
+   37.4,
+   35.5
+  ],
+  [
+   "Grok 4.1 Fast",
+   14.6,
+   72.3,
+   22.9,
+   21.2
+  ]
+ ]
+};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opt=(a)=>a.map((v,i)=>'<option value="'+i+'">'+esc(v)+'</option>').join('');
+const dl=(name,text)=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+const families=[
+ [/^(Fable|Opus|Claude)\b/,'Anthropic','#cc785c'],
+ [/^(GPT|OpenAI)\b/,'OpenAI','#202020'],
+ [/^Gemini\b/,'Google','#34a853'],
+ [/^DeepSeek\b/,'DeepSeek','#2847de'],
+ [/^Kimi\b/,'Moonshot AI','#0089f4'],
+ [/^Step[- ]/,'StepFun','#eb3568'],
+ [/^GLM[- ]/,'Z.ai','#237ff1'],
+ [/^Qwen\b/,'Alibaba','#ff7018'],
+ [/^Grok\b/,'xAI','#736cd3']
+];
+const family=name=>families.find(([pattern])=>pattern.test(name))||[null,'Other','#67789c'];
+const color=name=>family(name)[2];
+const mark=name=>'<span class="model" title="'+family(name)[1]+'" style="--model:'+color(name)+'">'+esc(name)+'</span>';
+function mountTable(isLean){
+ const prefix=isLean?'':'p';
+ const metrics=isLean?['Overall wins',...dims.map((s,i)=>'D'+(i+1)+' · '+s)]:['Overall BT preference','Diagnostic score','Mean BT · D1–D7','Mean BT · D1–D8'];
+ $(prefix+'metric').innerHTML=opt(metrics);
+ $(prefix+'metric').onchange=rank;
+ rank();
+function rank(){
+ const target=id=>$(prefix+id);
+ const i=+target('metric').value+1,w=isLean&&i===1,d=!isLean&&i===2;
+ const rows=[...(isLean?scores.lean:scores.proofrank)].sort((a,b)=>b[i]-a[i]);
+ const fmt=r=>w?r[1]+'–'+(60-r[1]):r[i].toFixed(d?2:1)+(d?'':'%');
+ if(isLean)$('finding').innerHTML=w?'<b>Fable 5.2 won 59 of 60 comparisons.</b> Gemini Carbon led on explaining choices, while GPT-6 Astra led on clarifying the scope of a proof.':('<b>'+rows[0][0]+' leads on '+metrics[i-1]+' at '+fmt(rows[0])+'.</b> '+(isLean?'Each writer rewrote the same ten research papers.':'These shorter competition proofs come from a separate evaluation cohort.'));
+ target('columns').innerHTML='<tr><th>Rank</th><th>Writer</th><th class="bar">'+(w?'Wins out of 60':d?'Score out of 100':'Preference vs. reference')+'</th><th>'+(w?'W–L':d?'Score':'BT %')+'</th>'+(w?'<th>Win rate</th>':'')+'</tr>';
+ let lines=[['Rank','Writer',metrics[i-1],...(w?['Losses','Win rate (%)']:[])]];
+ target('results').innerHTML=rows.map(r=>{let n=rows.findIndex(x=>x[i]===r[i])+1,p=w?r[1]/.6:r[i];lines.push([n,r[0],r[i],...(w?[60-r[1],p.toFixed(1)]:[])]);return '<tr style="--model:'+color(r[0])+'"><td>'+n+'</td><td>'+mark(r[0])+'</td><td class="bar"><div class="track"><i style="width:'+p+'%"></i></div></td><td>'+fmt(r)+'</td>'+(w?'<td>'+p.toFixed(1)+'%</td>':'')+'</tr>'}).join('');
+ target('method').textContent=(isLean?'Draft · Table 2 and Figure 3. ':'Draft · Table 8. ')+(w?'Position-balanced round robin. Each writer faced six others on ten papers. No overall ties.':d?'Mean weighted diagnostic score per proof. Higher is better.':'Bradley–Terry preference relative to a neutral reference of 50%. This is a fitted score, not a win rate.');
+ target('csv').onclick=()=>dl((isLean?'lean10':'proofrank')+'-'+i+'.csv',lines.map(l=>l.join(',')).join('\n'));
+}
+}
+$('meta').innerHTML=['7 writers','10 source papers','210 comparisons','Judge · gpt-6.2-sol','Rubric v3.0'].map(x=>'<b>'+x+'</b>').join('');
+mountTable(true);mountTable(false);
+let showAll=false;
+$('allModels').onclick=()=>{showAll=!showAll;drawRadar()};
+function drawRadar(){
+ const selected=[+$('left').value,+$('right').value],indices=showAll?scores.lean.map((r,i)=>i):selected;
+ $('allModels').textContent=showAll?'Show selected pair':'Show all 7';
+ $('allModels').setAttribute('aria-pressed',showAll);
+ const labels=['Route','Reasons','Objects','Grounds','Detail','Examples','Scope','Prior work'];
+ const pos=(k,v)=>[240+148*v/100*Math.sin(k*Math.PI/4),198-148*v/100*Math.cos(k*Math.PI/4)];
+ const shape=values=>'M'+values.map((v,k)=>pos(k,v).join(',')).join('L')+'Z';
+ let svg='<title id="radarTitle">Lean-10 · Bradley–Terry preferences</title><desc id="radarDesc">'+indices.map(i=>scores.lean[i][0]+' '+dims.map((d,k)=>d+' '+scores.lean[i][k+2]+'%').join(', ')).join('. ')+'</desc>';
+ for(let v of [100,75,50,25])svg+='<path d="'+shape(Array(8).fill(v))+'" fill="none" stroke="'+(v===50?'#707783':'#d9dce1')+'" stroke-width="'+(v===50?1.6:1)+'" '+(v===50?'stroke-dasharray="5 4"':'')+'/>';
+ labels.forEach((text,k)=>{let [x,y]=pos(k,100),[a,b]=pos(k,114);svg+='<line x1="240" y1="198" x2="'+x+'" y2="'+y+'" stroke="#dbdee2"/><text x="'+a+'" y="'+(b+5)+'" text-anchor="'+(k===0||k===4?'middle':k<4?'start':'end')+'">'+text+'</text>'});
+ let legend='';
+ indices.forEach((index,j)=>{
+ let [name,w,...v]=scores.lean[index],c=color(name),style=showAll?[0,0,1,1,0,1,2][index]:j,dash=['none','8 4','2 4'][style];
+ const marker=(x,y)=>style===0?'<circle cx="'+x+'" cy="'+y+'" r="3.6"/>':style===1?'<rect x="'+(x-3.5)+'" y="'+(y-3.5)+'" width="7" height="7"/>':'<path d="M'+x+' '+(y-5)+'l5 5 -5 5 -5 -5Z"/>';
+ svg+='<g class="series" fill="'+c+'"><path d="'+shape(v)+'" stroke="'+c+'" stroke-width="'+(showAll?2:2.6)+'" stroke-dasharray="'+dash+'" fill-opacity="'+(showAll?.025:.09)+'"/>';
+ v.forEach((val,k)=>{let [x,y]=pos(k,val);svg+='<g><title>'+name+' · '+dims[k]+' · '+val.toFixed(1)+'%</title>'+marker(x,y)+'</g>'});svg+='</g>';
+ legend+='<span><svg width="32" height="14" aria-hidden="true" fill="'+c+'"><path d="M0 7H32" stroke="'+c+'" stroke-width="2.5" stroke-dasharray="'+dash+'"/>'+marker(16,7)+'</svg>'+name+'</span>'
+ });
+ for(let v of [25,50,75,100])svg+='<text class="tick" x="233" y="'+(198-1.48*v-4)+'" text-anchor="end">'+v+'%</text>';
+ $('radar').innerHTML=svg;$('legend').innerHTML=legend
+}
+for(let id of ['left','right']){$(id).innerHTML=opt(scores.lean.map(r=>r[0]));$(id).onchange=()=>{if($('left').value===$('right').value)$(id==='left'?'right':'left').value=(+$(id).value+1)%7;match()}}
+function match(){showAll=false;drawRadar();let i=+$('left').value,j=+$('right').value,a=scores.lean[i],b=scores.lean[j];$('left').style.setProperty('--model',color(a[0]));$('right').style.setProperty('--model',color(b[0]));$('match').style.setProperty('--a',color(a[0]));$('match').style.setProperty('--b',color(b[0]));$('match').innerHTML=mark(a[0])+' &nbsp; <b class="number">'+scores.matrix[i][j]+' – '+scores.matrix[j][i]+'</b> &nbsp; '+mark(b[0]);$('pairhead').innerHTML='<tr><th>Dimension</th><th>'+mark(a[0])+'</th><th>'+mark(b[0])+'</th></tr>';$('pairbody').innerHTML=dims.map((s,k)=>'<tr><td>D'+(k+1)+' · '+s+'</td>'+[a,b].map(r=>'<td style="--model:'+color(r[0])+';--value:'+r[k+2]+'%">'+r[k+2].toFixed(1)+'%</td>').join('')+'</tr>').join('')}
+$('right').value=2;match();
+let state={mine:[],all:[]},endpoint='',task=null;
+const labels={judge:'Judge application',criterion:'Rubric proposal',task:'Blind review'};
+function field(name,title,type='text',value='',max=1800){
+ let attrs=' name="'+name+'" required maxlength="'+max+'"';
+ return '<label>'+esc(title)+(Array.isArray(type)?'<select'+attrs+'><option value="">Select…</option>'+type.map(v=>'<option '+(value===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':type==='area'?'<textarea'+attrs+'>'+esc(value)+'</textarea>':'<input type="'+type+'"'+attrs+' value="'+esc(value)+'">')+'</label>'
+}
+const area=(n,t,v,m)=>field(n,t,'area',v,m);
+const choices=['A','B','Tie','Not applicable','Insufficient evidence','Math review'];
+function dialog(title,content,api,cta,desc,wide=false){
+ endpoint=api;$('modal').className=wide?'wide':'';$('heading').textContent=title;$('fields').innerHTML=content;$('privacy').textContent=hosted?desc:'Review the draft on GitHub before posting. Issues are public. Do not include an email address, confidential material or private review evidence.';$('notice').textContent='';$('send').textContent='Preview on GitHub';$('send').disabled=false;$('modal').showModal();$('modal').scrollTop=0
+}
+$('close').onclick=()=>$('modal').close();
+const hidden=(key,v)=>'<input type="hidden" name="'+key+'" value="'+esc(v)+'">';
+function apply(x={}){dialog('Volunteer as a judge',hidden('type','judge')+field('field','Field and specialties','text',x.field)+area('experience','Research background and proofs you can assess',x.experience)+field('availability','Availability',['One pair','Occasional reviews','Regular reviews'],x.availability),'submit','Apply','Your contact details and application are private to the curation team. Check Contribute for a decision.')}
+function propose(id='',x={},prev=''){
+ let link=data.find(r=>r[0]===id);
+ dialog('Propose a criterion',hidden('type','criterion')+hidden('previous',prev)+field('target','Change',['New criterion',...data.map(r=>r[0]+' · '+r[1])],x.target||(link?id+' · '+link[1]:'New criterion'))+field('title','Short criterion name','text',x.title||link?.[1])+field('dimension','Dimension',[...dims,'New dimension'],x.dimension||dims[(link?.[2]||0)-1])+area('trigger','When does it apply? How does it differ from existing criteria?',x.trigger)+area('example','Public passage with source, or your own example',x.example)+area('check','What should a reader be able to reconstruct?',x.check)+area('rewrite','Show a concrete improvement',x.rewrite),'submit','Send for review','If accepted, the title, reader check, dimension and chosen credit appear in the candidate list. Your email and evidence remain private.')}
+$('apply').onclick=()=>apply();$('propose').onclick=()=>propose();$('list').onclick=e=>{if(e.target.dataset.edit)propose(e.target.dataset.edit)};
+$('download').onclick=()=>dl('rubric-v3.json',JSON.stringify(data.map(([id,title,d,source,description,parent])=>({id,title,dimension:dims[d-1],source,description,parent})),null,2));
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const x=Object.fromEntries(new FormData(e.target)), judge=x.type==='judge';
+ const title=(judge?'[Judge] '+x.field:'[Rubric] '+x.title).slice(0,160);
+ const body=Object.entries(x).filter(([k,v])=>v&&k!=='type').map(([k,v])=>'**'+k+'**\n'+v).join('\n\n');
+ const url='https://github.com/xiaoyuluoit97/prooflens/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+ if(url.length>7500){dl('contribution.md',body);$('notice').innerHTML='Long draft downloaded. Paste its contents into <a href="https://github.com/xiaoyuluoit97/prooflens/issues/new" target="_blank" rel="noopener">a new public issue</a> after review.';return}
+ window.open(url,'_blank','noopener,noreferrer');
+ $('notice').textContent='Finish reviewing and posting on GitHub. Nothing has been submitted by this page.';
+};
+function route(){let id=location.hash.slice(1);if(!['leaderboard','judge','rubric','research','desk'].includes(id))id='leaderboard';for(let el of document.querySelectorAll('main>section'))el.hidden=el.id!==id;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));window.scrollTo(0,0);}
+onhashchange=route;route();
+</script></html>
